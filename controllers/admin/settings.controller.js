@@ -29,7 +29,10 @@ function renderSettingsPage(req, res) {
       maintenanceHeading: config.site.maintenanceHeading,
       maintenanceMessage: config.site.maintenanceMessage,
       seoBaseUrl: settingsService.getString("seo_base_url", ""),
-      seoDefaultDescription: settingsService.getString("seo_default_description", ""),
+      seoDefaultDescription: settingsService.getString(
+        "seo_default_description",
+        "",
+      ),
       seoOgImage: settingsService.getString("seo_og_image", ""),
       seoTwitterHandle: settingsService.getString("seo_twitter_handle", ""),
       seoDiscourage: config.seo.discourage,
@@ -60,7 +63,6 @@ function renderSettingsPage(req, res) {
   }
 }
 
-
 function isAllowedUrl(value, absoluteOnly = false) {
   if (!value) return true;
   if (!absoluteOnly && /^\/(?!\/)/.test(value)) return true;
@@ -82,7 +84,9 @@ function validateSettings(body) {
 
   const adminPerPage = parseInt(body.admin_items_per_page, 10);
   if (Number.isNaN(adminPerPage) || adminPerPage < 1) {
-    return { error: "Admin products per page must be a positive whole number." };
+    return {
+      error: "Admin products per page must be a positive whole number.",
+    };
   }
 
   const txPerPage = parseInt(body.transactions_per_page, 10);
@@ -99,16 +103,25 @@ function validateSettings(body) {
   const contactUrl = (body.contact_url || "").trim();
   const seoBaseUrl = (body.seo_base_url || "").trim().replace(/\/+$/, "");
   if (!isAllowedUrl(homeUrl)) {
-    return { error: "Home URL must be a path such as / or an http(s) address." };
+    return {
+      error: "Home URL must be a path such as / or an http(s) address.",
+    };
   }
   if (!isAllowedUrl(contactUrl)) {
-    return { error: "Contact URL must be a path such as /contact/ or an http(s) address." };
+    return {
+      error:
+        "Contact URL must be a path such as /contact/ or an http(s) address.",
+    };
   }
   if (!isAllowedUrl(seoBaseUrl, true)) {
-    return { error: "Site base URL must be an http(s) address, such as https://example.com." };
+    return {
+      error:
+        "Site base URL must be an http(s) address, such as https://example.com.",
+    };
   }
 
-  const sendmailPath = (body.email_sendmail_path || "").trim() || "/usr/sbin/sendmail";
+  const sendmailPath =
+    (body.email_sendmail_path || "").trim() || "/usr/sbin/sendmail";
   if (!config.email.allowedSendmailPaths.includes(sendmailPath)) {
     return {
       error: `Sendmail path must be one of: ${config.email.allowedSendmailPaths.join(", ")}.`,
@@ -194,9 +207,7 @@ function updateSettings(req, res) {
     res.json({ success: true });
   } catch (err) {
     console.error("updateSettings failed:", err);
-    res
-      .status(500)
-      .json({ success: false, message: "Error saving settings." });
+    res.status(500).json({ success: false, message: "Error saving settings." });
   }
 }
 
@@ -264,7 +275,9 @@ function removeOgImage(req, res) {
     res.json({ success: true });
   } catch (error) {
     console.error("removeOgImage failed:", error);
-    res.status(500).json({ success: false, message: "Error removing OG image." });
+    res
+      .status(500)
+      .json({ success: false, message: "Error removing OG image." });
   }
 }
 

@@ -130,10 +130,7 @@ const site = {
   },
 
   get contactEyebrow() {
-    return settings.getString(
-      "contact_eyebrow",
-      "We'd love to hear from you",
-    );
+    return settings.getString("contact_eyebrow", "We'd love to hear from you");
   },
   get contactHeading() {
     return settings.getString("contact_heading", "Get in");
@@ -199,8 +196,13 @@ const config = {
       return value === undefined ? emailUseSendmailDefault : value === "1";
     },
     get sendmailPath() {
-      const stored = settings.getString("email_sendmail_path", sendmailPathDefault);
-      return ALLOWED_SENDMAIL_PATHS.includes(stored) ? stored : sendmailPathDefault;
+      const stored = settings.getString(
+        "email_sendmail_path",
+        sendmailPathDefault,
+      );
+      return ALLOWED_SENDMAIL_PATHS.includes(stored)
+        ? stored
+        : sendmailPathDefault;
     },
     allowedSendmailPaths: ALLOWED_SENDMAIL_PATHS,
     get subject() {
@@ -225,7 +227,10 @@ const config = {
       return settings.getString("email_user", emailUserDefault);
     },
     get pass() {
-      return process.env.SMTP_PASS || settings.getString("email_pass", emailPassDefault);
+      return (
+        process.env.SMTP_PASS ||
+        settings.getString("email_pass", emailPassDefault)
+      );
     },
     get passFromEnv() {
       return Boolean(process.env.SMTP_PASS);

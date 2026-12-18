@@ -1,4 +1,12 @@
-const { setupEnv, fakeReq, fakeRes, touch, settle, rand, ROOT } = require("./helpers");
+const {
+  setupEnv,
+  fakeReq,
+  fakeRes,
+  touch,
+  settle,
+  rand,
+  ROOT,
+} = require("./helpers");
 setupEnv({ SMTP_PASS: "from-env" });
 
 const test = require("node:test");
@@ -52,12 +60,20 @@ test("bug 16: SMTP_PASS from the environment overrides the stored password", () 
 test("bug 17: javascript: URLs are rejected in URL fields", () => {
   for (const field of ["home_url", "contact_url", "seo_base_url"]) {
     const res = save(validBody({ [field]: "javascript:alert(1)" }));
-    assert.strictEqual(res.statusCode, 400, `${field} accepted a javascript: URL`);
+    assert.strictEqual(
+      res.statusCode,
+      400,
+      `${field} accepted a javascript: URL`,
+    );
   }
   assert.strictEqual(save(validBody({ home_url: "/" })).statusCode, 200);
   assert.strictEqual(
-    save(validBody({ home_url: "https://example.com/", seo_base_url: "https://shop.example.com" }))
-      .statusCode,
+    save(
+      validBody({
+        home_url: "https://example.com/",
+        seo_base_url: "https://shop.example.com",
+      }),
+    ).statusCode,
     200,
   );
 });
@@ -88,7 +104,10 @@ test("bug 29: a failed save keeps the old thumbnail and removes the new upload",
   await settle();
   try {
     assert.strictEqual(res.statusCode, 500);
-    assert.ok(fs.existsSync(oldFile), "old thumbnail was deleted before the save");
+    assert.ok(
+      fs.existsSync(oldFile),
+      "old thumbnail was deleted before the save",
+    );
     assert.ok(!fs.existsSync(newFile), "the orphaned upload was left on disk");
   } finally {
     fs.rmSync(oldFile, { force: true });

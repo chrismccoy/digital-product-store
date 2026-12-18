@@ -8,7 +8,14 @@ const seo = require("../../lib/seo");
 const { paginate } = require("../../lib/paginate");
 
 function renderProductGrid(req, res, opts) {
-  const { total, fetchPage, basePath, activeCategory, showCategoryFilter, heroOverride } = opts;
+  const {
+    total,
+    fetchPage,
+    basePath,
+    activeCategory,
+    showCategoryFilter,
+    heroOverride,
+  } = opts;
   const itemsPerPage = config.itemsPerPage;
 
   const page = paginate({
@@ -27,7 +34,9 @@ function renderProductGrid(req, res, opts) {
 
   const paginatedProducts = fetchPage(itemsPerPage, page.startIndex);
 
-  const tagMap = tagService.getTagsForProducts(paginatedProducts.map((p) => p.id));
+  const tagMap = tagService.getTagsForProducts(
+    paginatedProducts.map((p) => p.id),
+  );
   paginatedProducts.forEach((p) => {
     p.tags = tagMap[p.id] || [];
   });
@@ -106,24 +115,29 @@ function renderShopPage(req, res) {
     seoDescription: activeCategory
       ? `Products in ${activeCategory.name}.`
       : config.seo.defaultDescription,
-    breadcrumbs: isArchive && activeCategory
-      ? [
-          { name: "Home", url: "/" },
-          { name: activeCategory.name, url: `/category/${encodeURIComponent(activeCategory.id)}` },
-        ]
-      : undefined,
-    heroOverride: isArchive && activeCategory
-      ? {
-          heroIcon:
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>',
-          heroBadge: activeCategory.name,
-          heroHeadingIcon:
-            '<svg width="0.85em" height="0.85em" class="inline-block align-middle" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>',
-          heroHeading: "",
-          heroHighlight: activeCategory.name,
-          heroSubtitle: `Products in "${activeCategory.name}".`,
-        }
-      : undefined,
+    breadcrumbs:
+      isArchive && activeCategory
+        ? [
+            { name: "Home", url: "/" },
+            {
+              name: activeCategory.name,
+              url: `/category/${encodeURIComponent(activeCategory.id)}`,
+            },
+          ]
+        : undefined,
+    heroOverride:
+      isArchive && activeCategory
+        ? {
+            heroIcon:
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>',
+            heroBadge: activeCategory.name,
+            heroHeadingIcon:
+              '<svg width="0.85em" height="0.85em" class="inline-block align-middle" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>',
+            heroHeading: "",
+            heroHighlight: activeCategory.name,
+            heroSubtitle: `Products in "${activeCategory.name}".`,
+          }
+        : undefined,
   });
 }
 
@@ -189,7 +203,12 @@ function renderProductPage(req, res) {
       hasFile,
       serviceMessage,
       downloadUrl: `/download/free/${encodeURIComponent(product.id)}`,
-      seo: seo.buildSeo({ req, path: `/product/${encodeURIComponent(product.id)}`, title: product.name, noindex: true }),
+      seo: seo.buildSeo({
+        req,
+        path: `/product/${encodeURIComponent(product.id)}`,
+        title: product.name,
+        noindex: true,
+      }),
       siteTitle: config.site.siteTitle,
       homeURL: config.site.homeURL,
       homeText: config.site.homeText,
@@ -202,8 +221,15 @@ function renderProductPage(req, res) {
     : null;
 
   const crumbs = [{ name: "Home", url: "/" }];
-  if (category) crumbs.push({ name: category.name, url: `/category/${encodeURIComponent(category.id)}` });
-  crumbs.push({ name: product.name, url: `/product/${encodeURIComponent(product.id)}` });
+  if (category)
+    crumbs.push({
+      name: category.name,
+      url: `/category/${encodeURIComponent(category.id)}`,
+    });
+  crumbs.push({
+    name: product.name,
+    url: `/product/${encodeURIComponent(product.id)}`,
+  });
 
   res.render("shop/product", {
     product,
@@ -240,7 +266,12 @@ function renderCancelPage(req, res) {
 
   res.render("shop/cancel", {
     product,
-    seo: seo.buildSeo({ req, path: "/cancel", title: "Order canceled", noindex: true }),
+    seo: seo.buildSeo({
+      req,
+      path: "/cancel",
+      title: "Order canceled",
+      noindex: true,
+    }),
     siteTitle: config.site.siteTitle,
     homeURL: config.site.homeURL,
     homeText: config.site.homeText,
@@ -251,7 +282,12 @@ function renderCancelPage(req, res) {
 
 function renderRedownloadPage(req, res) {
   res.render("shop/redownload", {
-    seo: seo.buildSeo({ req, path: "/redownload", title: "Redownload your purchase", noindex: true }),
+    seo: seo.buildSeo({
+      req,
+      path: "/redownload",
+      title: "Redownload your purchase",
+      noindex: true,
+    }),
     siteTitle: config.site.siteTitle,
     homeURL: config.site.homeURL,
     homeText: config.site.homeText,

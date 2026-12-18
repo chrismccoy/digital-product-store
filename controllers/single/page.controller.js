@@ -35,7 +35,12 @@ function renderPurchasePage(req, res) {
 function renderCancelPage(req, res) {
   res.render("single/cancel", {
     product: mode.product(),
-    seo: seo.buildSeo({ req, path: "/cancel", title: "Order canceled", noindex: true }),
+    seo: seo.buildSeo({
+      req,
+      path: "/cancel",
+      title: "Order canceled",
+      noindex: true,
+    }),
     homeURL: config.site.homeURL,
     homeText: config.site.homeText,
     contactURL: config.site.contactURL,
@@ -46,7 +51,12 @@ function renderCancelPage(req, res) {
 function renderRedownloadPage(req, res) {
   res.render("single/redownload", {
     product: mode.product(),
-    seo: seo.buildSeo({ req, path: "/redownload", title: "Redownload your purchase", noindex: true }),
+    seo: seo.buildSeo({
+      req,
+      path: "/redownload",
+      title: "Redownload your purchase",
+      noindex: true,
+    }),
     homeURL: config.site.homeURL,
     homeText: config.site.homeText,
     footerDomain: config.site.footerDomain,

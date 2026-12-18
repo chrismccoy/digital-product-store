@@ -1,6 +1,5 @@
 const db = require("../db/database");
 
-
 const stmtInsert = db.prepare(`
   INSERT INTO transactions
     (id, orderId, purchaseDate, productId, productName, productPrice,
@@ -96,7 +95,10 @@ function findTransactionById(transactionId) {
 }
 
 function findTransactionByIdAndEmail(transactionId, email) {
-  const row = stmtGetByIdAndEmail.get(String(transactionId).trim(), String(email).trim());
+  const row = stmtGetByIdAndEmail.get(
+    String(transactionId).trim(),
+    String(email).trim(),
+  );
   return row ? rowToTransaction(row) : null;
 }
 

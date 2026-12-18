@@ -24,7 +24,9 @@ function thumbnailsActive() {
 }
 
 function toIdArray(value) {
-  return [].concat(value || []).filter((v) => typeof v === "string" && v.trim());
+  return []
+    .concat(value || [])
+    .filter((v) => typeof v === "string" && v.trim());
 }
 
 function renderDashboard(req, res) {
@@ -115,7 +117,10 @@ function renderEditProductPage(req, res) {
     res.render("admin/edit-product", {
       product,
       categories: categoryService.getAllCategories(),
-      tagsValue: tagService.getTagsForProduct(product.id).map((t) => t.name).join(", "),
+      tagsValue: tagService
+        .getTagsForProduct(product.id)
+        .map((t) => t.name)
+        .join(", "),
       galleryImages: productImageService.getImagesForProduct(product.id),
     });
   } catch (error) {
@@ -159,7 +164,9 @@ async function createProduct(req, res) {
       name: req.body.name,
       price: req.body.price,
       text: req.body.text || "",
-      filename: productFile ? productFile.filename : path.basename(req.body.filename || ""),
+      filename: productFile
+        ? productFile.filename
+        : path.basename(req.body.filename || ""),
       image: imageFile ? `/uploads/${imageFile.filename}` : "",
       description: req.body.description || "",
       sticky: req.body.sticky ? 1 : 0,
@@ -199,7 +206,9 @@ async function updateProduct(req, res) {
     const existing = productService.getProductById(req.params.id);
     if (!existing) {
       discardUploads(req.files);
-      return res.status(404).json({ success: false, message: "Product not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Product not found" });
     }
 
     if (!isValidPriceFormat(req.body.price)) {
@@ -212,7 +221,9 @@ async function updateProduct(req, res) {
 
     const imageFile = req.files?.image?.[0];
     const productFile = req.files?.productfile?.[0];
-    const imagePath = imageFile ? `/uploads/${imageFile.filename}` : existing.image;
+    const imagePath = imageFile
+      ? `/uploads/${imageFile.filename}`
+      : existing.image;
     const filename = productFile ? productFile.filename : existing.filename;
 
     const changes = {
@@ -281,10 +292,14 @@ function reorderProducts(req, res) {
     }
 
     const known = new Set(productService.getAllProducts().map((p) => p.id));
-    if (new Set(order).size !== order.length || order.some((id) => !known.has(id))) {
+    if (
+      new Set(order).size !== order.length ||
+      order.some((id) => !known.has(id))
+    ) {
       return res.status(400).json({
         success: false,
-        message: "The order names an unknown or repeated product. Reload and try again.",
+        message:
+          "The order names an unknown or repeated product. Reload and try again.",
       });
     }
 
@@ -314,11 +329,15 @@ function deleteProduct(req, res) {
         .json({ success: false, message: "Product not found" });
     }
 
-    if (product.image && productService.countFileReferences({ image: product.image }) === 0) {
+    if (
+      product.image &&
+      productService.countFileReferences({ image: product.image }) === 0
+    ) {
       deletePublicUpload(product.image);
     }
     for (const img of images) {
-      if (img.path && img.path.startsWith("/uploads/")) deletePublicUpload(img.path);
+      if (img.path && img.path.startsWith("/uploads/"))
+        deletePublicUpload(img.path);
       if (img.thumb_path && img.thumb_path.startsWith("/uploads/")) {
         deletePublicUpload(img.thumb_path);
       }

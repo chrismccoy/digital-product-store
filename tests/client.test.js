@@ -4,7 +4,8 @@ const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");
 
-const JS_DIR = process.env.CLIENT_JS_DIR || path.join(__dirname, "..", "public", "js");
+const JS_DIR =
+  process.env.CLIENT_JS_DIR || path.join(__dirname, "..", "public", "js");
 
 async function load(file, body, opts = {}) {
   const dom = new JSDOM(`<!doctype html><html><body>${body}</body></html>`, {
@@ -21,7 +22,9 @@ async function load(file, body, opts = {}) {
   window.console.error = () => {};
   window.eval(fs.readFileSync(path.join(JS_DIR, file), "utf8"));
   if (window.document.readyState !== "complete") {
-    await new Promise((r) => window.document.addEventListener("DOMContentLoaded", r));
+    await new Promise((r) =>
+      window.document.addEventListener("DOMContentLoaded", r),
+    );
   }
   return { window, document: window.document, errors };
 }
@@ -37,7 +40,9 @@ function htmlResponse(status, extra = {}) {
     redirected: false,
     headers: { get: () => "text/html" },
     json: async () => {
-      throw new SyntaxError("Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON");
+      throw new SyntaxError(
+        "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+      );
     },
     ...extra,
   };
@@ -53,7 +58,6 @@ function jsonResponse(status, data) {
   };
 }
 
-
 const CHECKOUT_HTML = `
   <form id="payment-form" data-price="49.00" data-description="Book" data-product-id="book-1"></form>
   <div id="paypal-button-container"></div>
@@ -62,7 +66,10 @@ const CHECKOUT_HTML = `
 test("bug 45: checkout shows a message when the PayPal SDK did not load", async () => {
   const { document, errors } = await load("checkout.js", CHECKOUT_HTML);
   assert.deepStrictEqual(errors, [], `script threw: ${errors.join(", ")}`);
-  assert.match(document.getElementById("payment-messages").textContent, /PayPal/);
+  assert.match(
+    document.getElementById("payment-messages").textContent,
+    /PayPal/,
+  );
 });
 
 test("bug 45: a non-JSON error from the server shows a readable message", async () => {
@@ -79,7 +86,10 @@ test("bug 45: a non-JSON error from the server shows a readable message", async 
   });
   await config.onApprove({ orderID: "ORDER1" }, {});
   const text = document.getElementById("payment-messages").textContent;
-  assert.ok(!/Unexpected token|JSON|SyntaxError/.test(text), `raw parse error shown: ${text}`);
+  assert.ok(
+    !/Unexpected token|JSON|SyntaxError/.test(text),
+    `raw parse error shown: ${text}`,
+  );
   assert.ok(text.length > 0);
 });
 
@@ -88,7 +98,6 @@ test("bug 45: IDs placed in redirect URLs are URL-encoded", async () => {
   assert.match(src, /encodeURIComponent\(orderDetails\.transactionId\)/);
   assert.match(src, /encodeURIComponent\(productID\)/);
 });
-
 
 const DASHBOARD_HTML = `
   <div id="products-view-container"><div id="products-table-container">
@@ -114,7 +123,10 @@ async function loadDashboard(respond) {
   const ctx = await load("admin-dashboard.js", DASHBOARD_HTML, {
     url: "https://shop.example.com/admin/dashboard",
     fetch: (url, init) => {
-      calls.push({ url, body: init && init.body ? JSON.parse(init.body) : null });
+      calls.push({
+        url,
+        body: init && init.body ? JSON.parse(init.body) : null,
+      });
       return respond(calls.length);
     },
   });
@@ -131,7 +143,9 @@ function order(document) {
 }
 
 test("bug 46: a drag that changes nothing does not save", async () => {
-  const { window, document, calls } = await loadDashboard(async () => jsonResponse(200, { success: true }));
+  const { window, document, calls } = await loadDashboard(async () =>
+    jsonResponse(200, { success: true }),
+  );
   const row = document.querySelector('tr[data-id="a"]');
   drag(window, row, "dragstart");
   drag(window, row, "dragend");
@@ -140,7 +154,9 @@ test("bug 46: a drag that changes nothing does not save", async () => {
 });
 
 test("bug 46: a cancelled drag restores the order and does not save", async () => {
-  const { window, document, calls } = await loadDashboard(async () => jsonResponse(200, { success: true }));
+  const { window, document, calls } = await loadDashboard(async () =>
+    jsonResponse(200, { success: true }),
+  );
   const row = document.querySelector('tr[data-id="a"]');
   drag(window, row, "dragstart");
   moveToEnd(document, "a");
@@ -171,7 +187,11 @@ test("bug 46: saves run one at a time and the last order wins", async () => {
   moveToEnd(document, "b");
   drag(window, row, "dragend");
   await tick();
-  assert.strictEqual(calls.length, 1, "a second save started while the first was pending");
+  assert.strictEqual(
+    calls.length,
+    1,
+    "a second save started while the first was pending",
+  );
 
   release();
   await tick(10);
@@ -181,7 +201,10 @@ test("bug 46: saves run one at a time and the last order wins", async () => {
 
 test("bug 46: an expired session shows a sign-in message, not a network error", async () => {
   const { window, document } = await loadDashboard(async () =>
-    htmlResponse(200, { redirected: true, url: "https://shop.example.com/admin/login" }),
+    htmlResponse(200, {
+      redirected: true,
+      url: "https://shop.example.com/admin/login",
+    }),
   );
   const row = document.querySelector('tr[data-id="a"]');
   drag(window, row, "dragstart");
@@ -192,7 +215,6 @@ test("bug 46: an expired session shows a sign-in message, not a network error", 
   assert.match(text, /sign in/i, `toast said: ${text}`);
 });
 
-
 const REDOWNLOAD_HTML = `
   <section id="redownload-intro"></section>
   <form id="redownload-form">
@@ -201,9 +223,13 @@ const REDOWNLOAD_HTML = `
   <div id="error-container"></div><div id="result-container"></div>`;
 
 async function submitRedownload(response) {
-  const { window, document } = await load("redownload-handler.js", REDOWNLOAD_HTML, {
-    fetch: async () => response,
-  });
+  const { window, document } = await load(
+    "redownload-handler.js",
+    REDOWNLOAD_HTML,
+    {
+      fetch: async () => response,
+    },
+  );
   document
     .getElementById("redownload-form")
     .dispatchEvent(new window.Event("submit", { cancelable: true }));
@@ -212,19 +238,28 @@ async function submitRedownload(response) {
 }
 
 test("bug 47: a 2xx reply without success does not leave 'Verifying...' on the page", async () => {
-  const document = await submitRedownload(jsonResponse(200, { success: false }));
+  const document = await submitRedownload(
+    jsonResponse(200, { success: false }),
+  );
   assert.ok(
-    !document.getElementById("result-container").textContent.includes("Verifying"),
+    !document
+      .getElementById("result-container")
+      .textContent.includes("Verifying"),
     "page stuck on Verifying...",
   );
-  assert.ok(document.getElementById("error-container").textContent.trim().length > 0);
+  assert.ok(
+    document.getElementById("error-container").textContent.trim().length > 0,
+  );
 });
 
 test("bug 47: a non-JSON reply on the redownload page shows a readable error", async () => {
   const document = await submitRedownload(htmlResponse(502));
   const text = document.getElementById("error-container").textContent;
   assert.ok(text.trim().length > 0, "no error shown");
-  assert.ok(!/Unexpected token|JSON|SyntaxError/.test(text), `raw parse error shown: ${text}`);
+  assert.ok(
+    !/Unexpected token|JSON|SyntaxError/.test(text),
+    `raw parse error shown: ${text}`,
+  );
 });
 
 test("bug 47: a non-JSON reply on the contact page shows a readable error", async () => {
@@ -239,13 +274,17 @@ test("bug 47: a non-JSON reply on the contact page shows a readable error", asyn
      <div id="notice-container"></div>`,
     { fetch: async () => htmlResponse(502) },
   );
-  document.getElementById("contact-form").dispatchEvent(new window.Event("submit", { cancelable: true }));
+  document
+    .getElementById("contact-form")
+    .dispatchEvent(new window.Event("submit", { cancelable: true }));
   await tick(10);
   const text = document.getElementById("notice-container").textContent;
-  assert.ok(!/Unexpected token|JSON|SyntaxError/.test(text), `raw parse error shown: ${text}`);
+  assert.ok(
+    !/Unexpected token|JSON|SyntaxError/.test(text),
+    `raw parse error shown: ${text}`,
+  );
   assert.ok(text.trim().length > 0);
 });
-
 
 const TAGS_HTML = `
   <form><div data-tag-input-wrap>
@@ -265,7 +304,10 @@ test("bug 48: pasting 'a,b' adds two tags", async () => {
   enterTag(window, document, "alpha, beta,");
   const chips = [...document.querySelectorAll("[data-tag-chips] > span")];
   assert.strictEqual(chips.length, 2, "pasted text became one tag");
-  assert.strictEqual(document.querySelector('input[name="tags"]').value, "alpha, beta");
+  assert.strictEqual(
+    document.querySelector('input[name="tags"]').value,
+    "alpha, beta",
+  );
 });
 
 test("bug 48: duplicate tags are detected without regard to case", async () => {
@@ -274,7 +316,6 @@ test("bug 48: duplicate tags are detected without regard to case", async () => {
   enterTag(window, document, "web");
   assert.strictEqual(document.querySelector('input[name="tags"]').value, "Web");
 });
-
 
 const GALLERY_HTML = `
   <button id="before">before</button>
@@ -289,9 +330,14 @@ test("bug 49: gallery items are reachable and openable from the keyboard", async
   assert.strictEqual(item.getAttribute("tabindex"), "0");
   assert.strictEqual(item.getAttribute("role"), "button");
   item.focus();
-  item.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  item.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+  );
   const dialog = document.querySelector('[role="dialog"]');
-  assert.ok(!dialog.classList.contains("hidden"), "Enter did not open the lightbox");
+  assert.ok(
+    !dialog.classList.contains("hidden"),
+    "Enter did not open the lightbox",
+  );
 });
 
 test("bug 49: focus moves into the dialog, stays there, and returns on close", async () => {
@@ -300,23 +346,46 @@ test("bug 49: focus moves into the dialog, stays there, and returns on close", a
   item.focus();
   item.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   const dialog = document.querySelector('[role="dialog"]');
-  assert.ok(dialog.contains(document.activeElement), "focus did not move into the dialog");
+  assert.ok(
+    dialog.contains(document.activeElement),
+    "focus did not move into the dialog",
+  );
 
   const focusables = [...dialog.querySelectorAll("button, a[href]")];
   focusables[focusables.length - 1].focus();
-  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
-  assert.ok(dialog.contains(document.activeElement), "Tab left the open dialog");
+  document.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "Tab", bubbles: true }),
+  );
+  assert.ok(
+    dialog.contains(document.activeElement),
+    "Tab left the open dialog",
+  );
 
-  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-  assert.strictEqual(document.activeElement, item, "focus did not return to the gallery item");
+  document.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  assert.strictEqual(
+    document.activeElement,
+    item,
+    "focus did not return to the gallery item",
+  );
 });
 
 test("bug 49: a pending image change does not run after the lightbox closes", async () => {
   const { window, document } = await load("gallery-lightbox.js", GALLERY_HTML);
-  document.querySelector("[data-gallery-item]").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  document
+    .querySelector("[data-gallery-item]")
+    .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  document.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+  );
+  document.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
   await tick(250);
   const img = document.querySelector("[data-lb-img]");
-  assert.ok(!img.getAttribute("src"), `closed lightbox loaded ${img.getAttribute("src")}`);
+  assert.ok(
+    !img.getAttribute("src"),
+    `closed lightbox loaded ${img.getAttribute("src")}`,
+  );
 });

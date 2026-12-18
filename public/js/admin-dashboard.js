@@ -1,11 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
   const tableBody = document.getElementById("products-table-body");
   const productsViewContainer = document.getElementById(
-    "products-view-container"
+    "products-view-container",
   );
   const emptyStateMessage = document.getElementById("empty-state-message");
   const productsTableContainer = document.getElementById(
-    "products-table-container"
+    "products-table-container",
   );
 
   const toast = document.getElementById("toast-notification");
@@ -46,7 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
     toast.classList.remove("bg-yellow-300", "bg-red-400");
     toast.classList.add(type === "success" ? "bg-yellow-300" : "bg-red-400");
     toast.classList.remove("hidden");
-    toastTimer = setTimeout(() => toast.classList.add("hidden"), TOAST_TIMEOUT_MS);
+    toastTimer = setTimeout(
+      () => toast.classList.add("hidden"),
+      TOAST_TIMEOUT_MS,
+    );
   };
 
   const SESSION_EXPIRED_MESSAGE =
@@ -100,9 +103,12 @@ document.addEventListener("DOMContentLoaded", () => {
       actionCell.innerHTML = actionButtonsHTML;
     } else if (target.matches(".confirm-delete-btn")) {
       try {
-        const response = await fetch(`/admin/api/products/${encodeURIComponent(productId)}`, {
-          method: "DELETE",
-        });
+        const response = await fetch(
+          `/admin/api/products/${encodeURIComponent(productId)}`,
+          {
+            method: "DELETE",
+          },
+        );
         const result = await readResult(response);
         if (result.success) {
           productRow.remove();
@@ -210,7 +216,8 @@ document.addEventListener("DOMContentLoaded", () => {
     draggedRow.classList.remove("is-dragging", "opacity-50");
     draggedRow = null;
 
-    const cancelled = event.dataTransfer && event.dataTransfer.dropEffect === "none";
+    const cancelled =
+      event.dataTransfer && event.dataTransfer.dropEffect === "none";
     if (cancelled) {
       for (const id of orderAtDragStart) {
         const row = tableBody.querySelector(`tr[data-id="${CSS.escape(id)}"]`);

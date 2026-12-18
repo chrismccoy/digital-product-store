@@ -13,7 +13,9 @@ function wantsJson(req) {
   if (url.includes("/api/")) return true;
   const type = (req.get && req.get("content-type")) || "";
   const accept = (req.get && req.get("accept")) || "";
-  return type.includes("application/json") || accept.includes("application/json");
+  return (
+    type.includes("application/json") || accept.includes("application/json")
+  );
 }
 
 function errorHandler(err, req, res, next) {
@@ -36,7 +38,10 @@ function errorHandler(err, req, res, next) {
     message = "The request is too large.";
   }
   if (status >= 500) {
-    console.error(`Unhandled error on ${req.method} ${req.originalUrl || req.path}:`, err);
+    console.error(
+      `Unhandled error on ${req.method} ${req.originalUrl || req.path}:`,
+      err,
+    );
   }
 
   res.status(status);

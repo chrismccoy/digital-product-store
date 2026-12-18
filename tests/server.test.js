@@ -57,7 +57,11 @@ test("bug 18: the server refuses to start without SESSION_SECRET", async () => {
   const { child, output } = await startServer({ SESSION_SECRET: "" });
   const code = await exitCode(child, 5000);
   if (code === null) child.kill();
-  assert.strictEqual(code, 1, `server kept running without a secret:\n${output()}`);
+  assert.strictEqual(
+    code,
+    1,
+    `server kept running without a secret:\n${output()}`,
+  );
 });
 
 test("bugs 3 and 10: running server enforces same-origin writes and nosniff uploads", async () => {
@@ -70,8 +74,15 @@ test("bugs 3 and 10: running server enforces same-origin writes and nosniff uplo
 
     const cross = await fetch(`http://127.0.0.1:${port}/contact/send`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Origin: "https://evil.example" },
-      body: JSON.stringify({ name: "a", email: "a@example.com", message: "hi" }),
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://evil.example",
+      },
+      body: JSON.stringify({
+        name: "a",
+        email: "a@example.com",
+        message: "hi",
+      }),
     });
     assert.strictEqual(cross.status, 403, output());
 

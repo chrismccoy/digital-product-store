@@ -35,7 +35,7 @@ const singleRoutes = require("./routes/single.routes");
 const mode = require("./services/mode.service");
 
 const SESSION_MAX_AGE_MS =
-  parseInt(process.env.SESSION_MAX_AGE_MS, 10) || 1000 * 60 * 60 * 24; 
+  parseInt(process.env.SESSION_MAX_AGE_MS, 10) || 1000 * 60 * 60 * 24;
 
 console.log(
   `Application starting in ${mode.isShopMode() ? "SHOP" : "SINGLE PRODUCT"} mode (switchable at runtime).`,
@@ -44,7 +44,9 @@ console.log(
 const app = express();
 
 if (!config.sessionSecret) {
-  console.error("SESSION_SECRET is not set. Set it in .env (see .env.example) and restart.");
+  console.error(
+    "SESSION_SECRET is not set. Set it in .env (see .env.example) and restart.",
+  );
   process.exit(1);
 }
 

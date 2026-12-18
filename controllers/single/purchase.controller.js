@@ -12,9 +12,10 @@ async function captureOrder(req, res) {
 
   const product = mode.product();
   if (!product) {
-    return res
-      .status(404)
-      .json({ success: false, message: "This product is not available right now." });
+    return res.status(404).json({
+      success: false,
+      message: "This product is not available right now.",
+    });
   }
 
   return captureForProduct(req, res, orderID, product);

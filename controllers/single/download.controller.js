@@ -18,13 +18,16 @@ function boughtSingleProduct(transaction, product) {
 
 async function renderSuccessPage(req, res) {
   const { transactionId } = req.query;
-  if (!transactionId || typeof transactionId !== "string") return res.redirect("/purchase");
-  if (req.session.lastPurchaseId !== transactionId) return res.redirect("/redownload");
+  if (!transactionId || typeof transactionId !== "string")
+    return res.redirect("/purchase");
+  if (req.session.lastPurchaseId !== transactionId)
+    return res.redirect("/redownload");
 
   try {
     const product = mode.product();
     const transaction = transactionService.findTransactionById(transactionId);
-    if (!boughtSingleProduct(transaction, product)) return res.redirect("/redownload");
+    if (!boughtSingleProduct(transaction, product))
+      return res.redirect("/redownload");
 
     grant.issue(req.session, product.id);
     const { hasFile, serviceMessage } = downloadInfo(
@@ -58,7 +61,8 @@ async function verifyAndAuthorizeRedownload(req, res) {
   if (!input) {
     return res.status(400).json({
       success: false,
-      message: "Enter both your Transaction ID and the email address you paid with.",
+      message:
+        "Enter both your Transaction ID and the email address you paid with.",
     });
   }
 
@@ -92,7 +96,11 @@ async function verifyAndAuthorizeRedownload(req, res) {
 function serveProductFile(req, res) {
   const product = mode.product();
   const authorizedId = grant.peek(req.session);
-  if (!product || !authorizedId || mode.resolveProductId(authorizedId) !== product.id) {
+  if (
+    !product ||
+    !authorizedId ||
+    mode.resolveProductId(authorizedId) !== product.id
+  ) {
     return res.redirect("/redownload");
   }
   return sendProductFile(req, res, product, { backText: "Return" });

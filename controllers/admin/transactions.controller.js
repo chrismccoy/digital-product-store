@@ -52,9 +52,10 @@ function renderTransactionDetail(req, res) {
   try {
     const transaction = transactionService.findTransactionById(req.params.id);
     if (!transaction) {
-      return res
-        .status(404)
-        .render("admin/transaction-detail", { transaction: null, product: null });
+      return res.status(404).render("admin/transaction-detail", {
+        transaction: null,
+        product: null,
+      });
     }
     const product = productService.getProductById(transaction.product.id);
     res.render("admin/transaction-detail", { transaction, product });

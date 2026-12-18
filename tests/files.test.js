@@ -18,7 +18,9 @@ function filter(file) {
 
 function storedName(file) {
   return new Promise((resolve, reject) => {
-    upload.storage.getFilename({}, file, (err, name) => (err ? reject(err) : resolve(name)));
+    upload.storage.getFilename({}, file, (err, name) =>
+      err ? reject(err) : resolve(name),
+    );
   });
 }
 
@@ -42,7 +44,11 @@ test("bug 3: SVG images are rejected (they can carry script)", async () => {
 
 test("bug 3: normal images are still accepted", async () => {
   for (const name of ["a.png", "b.JPG", "c.jpeg", "d.webp", "e.gif"]) {
-    const result = await filter({ fieldname: "image", originalname: name, mimetype: "image/png" });
+    const result = await filter({
+      fieldname: "image",
+      originalname: name,
+      mimetype: "image/png",
+    });
     assert.strictEqual(result, true, `${name} was rejected`);
   }
 });
@@ -57,7 +63,10 @@ test("bug 23: product files get a unique stored name that keeps the original nam
 
 test("bug 23: displayFileName strips the unique prefix and leaves legacy names alone", () => {
   const { displayFileName } = require("../lib/files");
-  assert.strictEqual(displayFileName("1700000000000-0a1b2c3d-book.pdf"), "book.pdf");
+  assert.strictEqual(
+    displayFileName("1700000000000-0a1b2c3d-book.pdf"),
+    "book.pdf",
+  );
   assert.strictEqual(displayFileName("book.pdf"), "book.pdf");
 });
 
@@ -95,7 +104,10 @@ test("bug 5: noFileDownloadPage escapes every value", () => {
 });
 
 test("bug 6: the gallery strip does not build <img> markup from the src attribute", () => {
-  const src = fs.readFileSync(path.join(ROOT, "public", "js", "gallery-lightbox.js"), "utf8");
+  const src = fs.readFileSync(
+    path.join(ROOT, "public", "js", "gallery-lightbox.js"),
+    "utf8",
+  );
   assert.ok(
     !/innerHTML\s*=[^;]*image\.preview/.test(src),
     "image.preview is still concatenated into innerHTML",

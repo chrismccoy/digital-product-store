@@ -18,7 +18,9 @@ async function readBody(response) {
     return await response.json();
   } catch {
     try {
-      return { raw: typeof response.text === "function" ? await response.text() : "" };
+      return {
+        raw: typeof response.text === "function" ? await response.text() : "",
+      };
     } catch {
       return {};
     }
@@ -39,7 +41,11 @@ async function fetchAccessToken() {
   });
 
   if (!response.ok) {
-    console.error("PayPal Auth Error:", response.status, await readBody(response));
+    console.error(
+      "PayPal Auth Error:",
+      response.status,
+      await readBody(response),
+    );
     throw new Error("Failed to get PayPal access token");
   }
 
@@ -102,7 +108,8 @@ async function captureOrder(orderID) {
     const data = await readBody(response);
     console.error("PayPal Capture Error:", response.status, data);
     throw new Error(
-      (data && data.message) || `Failed to capture PayPal order (HTTP ${response.status}).`,
+      (data && data.message) ||
+        `Failed to capture PayPal order (HTTP ${response.status}).`,
     );
   }
 

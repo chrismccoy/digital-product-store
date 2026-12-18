@@ -81,10 +81,15 @@ function changeCredentials({ currentPassword, newUsername, newPassword }) {
   const updates = {};
   if (wantsUser) updates.admin_username = trimmedUser;
   if (wantsPass) updates.admin_password_hash = hashPassword(newPassword);
-  updates.admin_credentials_version = String(Number(getCredentialsVersion()) + 1);
+  updates.admin_credentials_version = String(
+    Number(getCredentialsVersion()) + 1,
+  );
   settings.setMany(updates);
 
-  return { success: true, credentialsVersion: updates.admin_credentials_version };
+  return {
+    success: true,
+    credentialsVersion: updates.admin_credentials_version,
+  };
 }
 
 module.exports = {

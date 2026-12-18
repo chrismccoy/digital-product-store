@@ -27,12 +27,18 @@ test("bug 10: cross-site POSTs are rejected", () => {
   assert.strictEqual(evil.nextCalled, false);
   assert.strictEqual(evil.res.statusCode, 403);
 
-  const nullOrigin = run(sameOrigin, fakeReq({ method: "DELETE", headers: { origin: "null" } }));
+  const nullOrigin = run(
+    sameOrigin,
+    fakeReq({ method: "DELETE", headers: { origin: "null" } }),
+  );
   assert.strictEqual(nullOrigin.nextCalled, false);
 
   const badReferer = run(
     sameOrigin,
-    fakeReq({ method: "PUT", headers: { referer: "https://evil.example/page" } }),
+    fakeReq({
+      method: "PUT",
+      headers: { referer: "https://evil.example/page" },
+    }),
   );
   assert.strictEqual(badReferer.nextCalled, false);
 });
@@ -40,18 +46,28 @@ test("bug 10: cross-site POSTs are rejected", () => {
 test("bug 10: same-site requests, GETs and non-browser clients pass", () => {
   const sameOrigin = require("../middleware/sameOrigin");
   assert.ok(
-    run(sameOrigin, fakeReq({ method: "POST", headers: { origin: "https://shop.example.com" } }))
-      .nextCalled,
+    run(
+      sameOrigin,
+      fakeReq({
+        method: "POST",
+        headers: { origin: "https://shop.example.com" },
+      }),
+    ).nextCalled,
   );
   assert.ok(
     run(
       sameOrigin,
-      fakeReq({ method: "POST", headers: { referer: "https://shop.example.com/admin/settings" } }),
+      fakeReq({
+        method: "POST",
+        headers: { referer: "https://shop.example.com/admin/settings" },
+      }),
     ).nextCalled,
   );
   assert.ok(
-    run(sameOrigin, fakeReq({ method: "GET", headers: { origin: "https://evil.example" } }))
-      .nextCalled,
+    run(
+      sameOrigin,
+      fakeReq({ method: "GET", headers: { origin: "https://evil.example" } }),
+    ).nextCalled,
   );
   assert.ok(run(sameOrigin, fakeReq({ method: "POST" })).nextCalled);
 });
@@ -82,10 +98,19 @@ test("bug 12: TRUST_PROXY sets trust proxy independently of the PayPal mode", ()
 
 test("bug 12: loopback is not exempt from the allowlist, with or without trust proxy", () => {
   const { adminAllowList } = require("../middleware/adminAllowList");
-  const allowlist = adminAllowList(["198.51.100.1"], { refuse: (req, res) => res.send("Forbidden") });
+  const allowlist = adminAllowList(["198.51.100.1"], {
+    refuse: (req, res) => res.send("Forbidden"),
+  });
   for (const trust of [false, 1]) {
-    const local = run(allowlist, fakeReq({ ip: "127.0.0.1", appSettings: { "trust proxy": trust } }));
-    assert.strictEqual(local.nextCalled, false, "loopback bypassed the allowlist");
+    const local = run(
+      allowlist,
+      fakeReq({ ip: "127.0.0.1", appSettings: { "trust proxy": trust } }),
+    );
+    assert.strictEqual(
+      local.nextCalled,
+      false,
+      "loopback bypassed the allowlist",
+    );
     assert.strictEqual(local.res.statusCode, 403);
   }
 

@@ -6,16 +6,23 @@ const grant = require("../../lib/downloadGrant");
 const downloadInfo = require("../../lib/downloadInfo");
 const { buildSeo } = require("../../lib/seo");
 const { saveSession } = require("../../lib/session");
-const { readRedownloadInput, isFree, sendProductFile } = require("../../lib/downloads");
+const {
+  readRedownloadInput,
+  isFree,
+  sendProductFile,
+} = require("../../lib/downloads");
 
 async function renderSuccessPage(req, res) {
   const { transactionId } = req.query;
-  if (!transactionId || typeof transactionId !== "string") return res.redirect("/");
-  if (req.session.lastPurchaseId !== transactionId) return res.redirect("/redownload");
+  if (!transactionId || typeof transactionId !== "string")
+    return res.redirect("/");
+  if (req.session.lastPurchaseId !== transactionId)
+    return res.redirect("/redownload");
 
   try {
     const transaction = transactionService.findTransactionById(transactionId);
-    if (!transaction || !transaction.product) return res.redirect("/redownload");
+    if (!transaction || !transaction.product)
+      return res.redirect("/redownload");
 
     const productId = mode.resolveProductId(transaction.product.id);
     grant.issue(req.session, productId);
@@ -52,7 +59,8 @@ async function verifyAndAuthorizeRedownload(req, res) {
   if (!input) {
     return res.status(400).json({
       success: false,
-      message: "Enter both your Transaction ID and the email address you paid with.",
+      message:
+        "Enter both your Transaction ID and the email address you paid with.",
     });
   }
 
@@ -89,7 +97,9 @@ function serveProductFile(req, res) {
   const authorizedId = grant.peek(req.session);
   if (!authorizedId) return res.redirect("/redownload");
 
-  const product = productService.getProductById(mode.resolveProductId(authorizedId));
+  const product = productService.getProductById(
+    mode.resolveProductId(authorizedId),
+  );
   if (!product) {
     return res.status(404).send("Product configuration not found.");
   }

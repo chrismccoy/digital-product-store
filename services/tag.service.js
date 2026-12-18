@@ -14,7 +14,9 @@ const stmtGetForProduct = db.prepare(`
   ORDER BY t.name ASC
 `);
 
-const stmtDeleteJoins = db.prepare("DELETE FROM product_tags WHERE product_id = ?");
+const stmtDeleteJoins = db.prepare(
+  "DELETE FROM product_tags WHERE product_id = ?",
+);
 const stmtDeleteUnused = db.prepare(
   "DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM product_tags)",
 );
@@ -40,7 +42,9 @@ const stmtCountProductsByTag = db.prepare(`
 `);
 
 function parseNames(rawNames) {
-  const list = Array.isArray(rawNames) ? rawNames : String(rawNames || "").split(",");
+  const list = Array.isArray(rawNames)
+    ? rawNames
+    : String(rawNames || "").split(",");
   return list
     .filter((n) => typeof n === "string" || typeof n === "number")
     .map((n) => String(n).trim())
@@ -63,13 +67,15 @@ function getTagsForProducts(productIds) {
   if (!productIds || productIds.length === 0) return {};
   const placeholders = productIds.map(() => "?").join(",");
   const rows = db
-    .prepare(`
+    .prepare(
+      `
       SELECT pt.product_id AS productId, t.*
       FROM product_tags pt
       JOIN tags t ON t.id = pt.tag_id
       WHERE pt.product_id IN (${placeholders})
       ORDER BY t.name ASC
-    `)
+    `,
+    )
     .all(...productIds);
   const map = {};
   for (const row of rows) {

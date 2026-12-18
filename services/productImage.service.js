@@ -13,7 +13,9 @@ const stmtInsert = db.prepare(`
 const stmtGetById = db.prepare(
   "SELECT * FROM product_images WHERE id = ? AND product_id = ?",
 );
-const stmtDelete = db.prepare("DELETE FROM product_images WHERE id = ? AND product_id = ?");
+const stmtDelete = db.prepare(
+  "DELETE FROM product_images WHERE id = ? AND product_id = ?",
+);
 
 function getImagesForProduct(productId) {
   return stmtGetForProduct.all(productId);

@@ -1,7 +1,5 @@
 #!/usr/bin/env node
 
-
-
 require("dotenv").config();
 
 const crypto = require("crypto");
@@ -23,7 +21,10 @@ const {
   privateDownloadPath,
 } = require("../lib/files");
 const { slugify } = require("../lib/slug");
-const { validateAndFormatPrice, isValidPriceFormat } = require("../lib/pricing");
+const {
+  validateAndFormatPrice,
+  isValidPriceFormat,
+} = require("../lib/pricing");
 
 const UPLOADS_DIR = path.join(__dirname, "../public/uploads");
 const DOWNLOADS_DIR = path.join(__dirname, "../private_downloads");
@@ -34,9 +35,26 @@ const PRODUCT_ID_RE = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const VALUE_FLAGS = [
-  "name", "price", "id", "text", "filename", "image", "description", "category",
-  "service-message", "serviceMessage", "tags", "tag", "site-url", "site_url",
-  "live-demo", "live_demo", "gallery", "email", "first", "last",
+  "name",
+  "price",
+  "id",
+  "text",
+  "filename",
+  "image",
+  "description",
+  "category",
+  "service-message",
+  "serviceMessage",
+  "tags",
+  "tag",
+  "site-url",
+  "site_url",
+  "live-demo",
+  "live_demo",
+  "gallery",
+  "email",
+  "first",
+  "last",
 ];
 
 function checkValueFlags(argv) {
@@ -82,7 +100,10 @@ function copyGalleryFiles(localPaths, productId) {
 function removeCopies(copied, productId) {
   for (const file of copied) fs.rmSync(file, { force: true });
   if (productId && PRODUCT_ID_RE.test(productId)) {
-    fs.rmSync(path.join(GALLERIES_DIR, productId), { recursive: true, force: true });
+    fs.rmSync(path.join(GALLERIES_DIR, productId), {
+      recursive: true,
+      force: true,
+    });
   }
 }
 
@@ -93,8 +114,6 @@ function isUrl(value) {
 function isPath(value) {
   return value.includes("/") || value.includes("\\");
 }
-
-
 
 function createPrompter() {
   const rl = readline.createInterface({
@@ -234,9 +253,15 @@ async function handleAddProduct(argv) {
     );
   }
 
-  const serviceMessage = (data.serviceMessage || data["service-message"] || "").toString();
+  const serviceMessage = (
+    data.serviceMessage ||
+    data["service-message"] ||
+    ""
+  ).toString();
   const siteUrl = (data.site_url || data["site-url"] || "").toString().trim();
-  const liveDemo = (data.live_demo || data["live-demo"] || "").toString().trim();
+  const liveDemo = (data.live_demo || data["live-demo"] || "")
+    .toString()
+    .trim();
   const tagsInput = (data.tags || data.tag || "").toString();
 
   const imageInput = String(data.image || "").trim();
@@ -247,7 +272,11 @@ async function handleAddProduct(argv) {
   if (fileInput && isPath(fileInput) && !fs.existsSync(fileInput)) {
     throw new Error(`Product file not found: "${fileInput}"`);
   }
-  if (fileInput && !isPath(fileInput) && !fs.existsSync(privateDownloadPath(fileInput))) {
+  if (
+    fileInput &&
+    !isPath(fileInput) &&
+    !fs.existsSync(privateDownloadPath(fileInput))
+  ) {
     console.warn(
       `Warning: private_downloads/${path.basename(fileInput)} does not exist yet; ` +
         "buyers cannot download it until the file is added.",
@@ -276,7 +305,9 @@ async function handleAddProduct(argv) {
     }
     const galleryWeb = copyGalleryFiles(galleryPaths, id);
     const thumbs =
-      galleryWeb.length && config.site.galleryThumbnailsEnabled && thumbnails.isSharpAvailable()
+      galleryWeb.length &&
+      config.site.galleryThumbnailsEnabled &&
+      thumbnails.isSharpAvailable()
         ? await thumbnails.generateThumbs(galleryWeb)
         : [];
 
@@ -299,11 +330,13 @@ async function handleAddProduct(argv) {
     db.transaction(() => {
       productService.createProduct(newProduct);
       if (tagsInput.trim()) tagService.setProductTags(id, tagsInput);
-      if (galleryWeb.length) productImageService.addImages(id, galleryWeb, thumbs);
+      if (galleryWeb.length)
+        productImageService.addImages(id, galleryWeb, thumbs);
     })();
 
     if (tagsInput.trim()) console.log(`  Tags set: ${tagsInput.trim()}`);
-    if (galleryWeb.length) console.log(`  Screenshots added: ${galleryWeb.length}`);
+    if (galleryWeb.length)
+      console.log(`  Screenshots added: ${galleryWeb.length}`);
   } catch (err) {
     removeCopies(copied, id);
     throw err;
@@ -326,12 +359,15 @@ async function handleGrantAccess(argv) {
     const prompter = createPrompter();
     try {
       do {
-        productId = grantId || (await prompter.question("Product ID to grant access to: "));
+        productId =
+          grantId ||
+          (await prompter.question("Product ID to grant access to: "));
         if (!productId) console.log("Product ID cannot be empty.");
       } while (!productId);
 
       email = argv.email || (await prompter.question("Customer email: "));
-      firstName = argv.first || (await prompter.question("Customer first name: "));
+      firstName =
+        argv.first || (await prompter.question("Customer first name: "));
       lastName = argv.last || (await prompter.question("Customer last name: "));
     } finally {
       prompter.close();
@@ -371,8 +407,12 @@ async function handleGrantAccess(argv) {
   console.log(`   Transaction ID : ${transactionId}`);
   console.log(`   Product        : ${product.name} (${product.id})`);
   console.log(`   Customer       : ${firstName} ${lastName} <${email}>`);
-  console.log(`\n   The customer can download their file from the Redownload page`);
-  console.log(`   by entering this Transaction ID together with their email address.`);
+  console.log(
+    `\n   The customer can download their file from the Redownload page`,
+  );
+  console.log(
+    `   by entering this Transaction ID together with their email address.`,
+  );
 }
 
 async function handleDeleteProduct(productIdToDelete, deleteFile = false) {
@@ -404,11 +444,15 @@ async function handleDeleteProduct(productIdToDelete, deleteFile = false) {
     throw new Error(`Error: Product "${product.id}" could not be deleted.`);
   }
 
-  if (product.image && productService.countFileReferences({ image: product.image }) === 0) {
+  if (
+    product.image &&
+    productService.countFileReferences({ image: product.image }) === 0
+  ) {
     deletePublicUpload(product.image);
   }
   for (const img of images) {
-    if (img.path && img.path.startsWith("/uploads/")) deletePublicUpload(img.path);
+    if (img.path && img.path.startsWith("/uploads/"))
+      deletePublicUpload(img.path);
     if (img.thumb_path && img.thumb_path.startsWith("/uploads/")) {
       deletePublicUpload(img.thumb_path);
     }
@@ -416,7 +460,8 @@ async function handleDeleteProduct(productIdToDelete, deleteFile = false) {
   deleteGalleryDir(product.id);
 
   if (product.filename) {
-    const stillUsed = productService.countFileReferences({ filename: product.filename }) > 0;
+    const stillUsed =
+      productService.countFileReferences({ filename: product.filename }) > 0;
     if (!deleteFile) {
       console.log(
         `  Kept downloadable file: private_downloads/${product.filename} (use --delete-file to remove it)`,
@@ -427,7 +472,9 @@ async function handleDeleteProduct(productIdToDelete, deleteFile = false) {
       );
     } else if (fs.existsSync(privateDownloadPath(product.filename))) {
       deletePrivateDownload(product.filename);
-      console.log(`  Deleted downloadable file: private_downloads/${path.basename(product.filename)}`);
+      console.log(
+        `  Deleted downloadable file: private_downloads/${path.basename(product.filename)}`,
+      );
     } else {
       console.log(
         `  Downloadable file not found on disk (nothing to delete): ${product.filename}`,
@@ -437,7 +484,6 @@ async function handleDeleteProduct(productIdToDelete, deleteFile = false) {
 
   console.log(`\nSuccess! Product "${product.id}" has been deleted.`);
 }
-
 
 function parseArgs() {
   const args = process.argv.slice(2);

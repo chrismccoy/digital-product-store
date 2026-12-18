@@ -21,9 +21,21 @@ router.get("/products/add", requireAuth, products.renderAddProductPage);
 router.get("/products/:id/edit", requireAuth, products.renderEditProductPage);
 
 router.get("/transactions", requireAuth, transactions.renderTransactionsPage);
-router.get("/transactions/page/:page", requireAuth, transactions.renderTransactionsPage);
-router.get("/transactions/:id", requireAuth, transactions.renderTransactionDetail);
-router.post("/transactions/:id/resend", requireAuth, transactions.resendReceipt);
+router.get(
+  "/transactions/page/:page",
+  requireAuth,
+  transactions.renderTransactionsPage,
+);
+router.get(
+  "/transactions/:id",
+  requireAuth,
+  transactions.renderTransactionDetail,
+);
+router.post(
+  "/transactions/:id/resend",
+  requireAuth,
+  transactions.resendReceipt,
+);
 
 router.get("/categories", requireAuth, categories.renderCategoriesPage);
 router.post("/api/categories", requireAuth, categories.createCategory);
@@ -66,7 +78,12 @@ const uploadFields = upload.fields([
 
 router.post("/api/products", requireAuth, uploadFields, products.createProduct);
 router.post("/api/products/reorder", requireAuth, products.reorderProducts);
-router.put("/api/products/:id", requireAuth, uploadFields, products.updateProduct);
+router.put(
+  "/api/products/:id",
+  requireAuth,
+  uploadFields,
+  products.updateProduct,
+);
 router.delete("/api/products/:id", requireAuth, products.deleteProduct);
 
 module.exports = router;

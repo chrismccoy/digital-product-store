@@ -5,7 +5,6 @@ const DB_PATH = process.env.DB_PATH || path.join(__dirname, "store.db");
 
 const db = new Database(DB_PATH);
 
-
 db.pragma("journal_mode = WAL");
 
 db.pragma("foreign_keys = ON");
@@ -78,15 +77,22 @@ db.exec(`
 function migrate(target) {
   target.transaction(() => {
     const existingColumns = new Set(
-      target.prepare("PRAGMA table_info(products)").all().map((col) => col.name),
+      target
+        .prepare("PRAGMA table_info(products)")
+        .all()
+        .map((col) => col.name),
     );
 
     if (!existingColumns.has("sticky")) {
-      target.exec("ALTER TABLE products ADD COLUMN sticky INTEGER NOT NULL DEFAULT 0");
+      target.exec(
+        "ALTER TABLE products ADD COLUMN sticky INTEGER NOT NULL DEFAULT 0",
+      );
     }
 
     if (!existingColumns.has("sort_order")) {
-      target.exec("ALTER TABLE products ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0");
+      target.exec(
+        "ALTER TABLE products ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0",
+      );
       target.exec("UPDATE products SET sort_order = rowid");
     }
 
@@ -103,21 +109,31 @@ function migrate(target) {
     }
 
     if (!existingColumns.has("site_url")) {
-      target.exec("ALTER TABLE products ADD COLUMN site_url TEXT NOT NULL DEFAULT ''");
+      target.exec(
+        "ALTER TABLE products ADD COLUMN site_url TEXT NOT NULL DEFAULT ''",
+      );
     }
 
     if (!existingColumns.has("live_demo")) {
-      target.exec("ALTER TABLE products ADD COLUMN live_demo TEXT NOT NULL DEFAULT ''");
+      target.exec(
+        "ALTER TABLE products ADD COLUMN live_demo TEXT NOT NULL DEFAULT ''",
+      );
     }
 
     if (!existingColumns.has("noindex")) {
-      target.exec("ALTER TABLE products ADD COLUMN noindex INTEGER NOT NULL DEFAULT 0");
+      target.exec(
+        "ALTER TABLE products ADD COLUMN noindex INTEGER NOT NULL DEFAULT 0",
+      );
     }
 
     if (!existingColumns.has("created_at")) {
-      target.exec("ALTER TABLE products ADD COLUMN created_at TEXT NOT NULL DEFAULT ''");
+      target.exec(
+        "ALTER TABLE products ADD COLUMN created_at TEXT NOT NULL DEFAULT ''",
+      );
       const rows = target.prepare("SELECT id FROM products").all();
-      const setCreatedAt = target.prepare("UPDATE products SET created_at = ? WHERE id = ?");
+      const setCreatedAt = target.prepare(
+        "UPDATE products SET created_at = ? WHERE id = ?",
+      );
       const backfill = target.transaction(() => {
         for (const { id } of rows) {
           const match = /-(\d{10,})$/.exec(id);
@@ -130,14 +146,22 @@ function migrate(target) {
     }
 
     const productImageColumns = new Set(
-      target.prepare("PRAGMA table_info(product_images)").all().map((col) => col.name),
+      target
+        .prepare("PRAGMA table_info(product_images)")
+        .all()
+        .map((col) => col.name),
     );
     if (!productImageColumns.has("thumb_path")) {
-      target.exec("ALTER TABLE product_images ADD COLUMN thumb_path TEXT NOT NULL DEFAULT ''");
+      target.exec(
+        "ALTER TABLE product_images ADD COLUMN thumb_path TEXT NOT NULL DEFAULT ''",
+      );
     }
 
     const transactionColumns = new Set(
-      target.prepare("PRAGMA table_info(transactions)").all().map((col) => col.name),
+      target
+        .prepare("PRAGMA table_info(transactions)")
+        .all()
+        .map((col) => col.name),
     );
 
     if (!transactionColumns.has("email_sent")) {

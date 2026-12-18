@@ -5,13 +5,14 @@ function envPositiveInt(name, fallback) {
   if (raw === undefined || String(raw).trim() === "") return fallback;
   const text = String(raw).trim();
   if (/^\d+$/.test(text) && Number(text) >= 1) return Number(text);
-  console.warn(`${name}="${raw}" is not a whole number of 1 or more; using ${fallback}.`);
+  console.warn(
+    `${name}="${raw}" is not a whole number of 1 or more; using ${fallback}.`,
+  );
   return fallback;
 }
 
 const authLimiterConfig = {
-  windowMs:
-    envPositiveInt("AUTH_RATE_LIMIT_WINDOW_MS", FIFTEEN_MINUTES_IN_MS),
+  windowMs: envPositiveInt("AUTH_RATE_LIMIT_WINDOW_MS", FIFTEEN_MINUTES_IN_MS),
 
   max: envPositiveInt("AUTH_RATE_LIMIT_MAX", 5),
 
@@ -24,8 +25,10 @@ const authLimiterConfig = {
 };
 
 const downloadLimiterConfig = {
-  windowMs:
-    envPositiveInt("DOWNLOAD_RATE_LIMIT_WINDOW_MS", FIFTEEN_MINUTES_IN_MS),
+  windowMs: envPositiveInt(
+    "DOWNLOAD_RATE_LIMIT_WINDOW_MS",
+    FIFTEEN_MINUTES_IN_MS,
+  ),
 
   max: envPositiveInt("DOWNLOAD_RATE_LIMIT_MAX", 10),
 
@@ -38,8 +41,10 @@ const downloadLimiterConfig = {
 };
 
 const contactLimiterConfig = {
-  windowMs:
-    envPositiveInt("CONTACT_RATE_LIMIT_WINDOW_MS", FIFTEEN_MINUTES_IN_MS),
+  windowMs: envPositiveInt(
+    "CONTACT_RATE_LIMIT_WINDOW_MS",
+    FIFTEEN_MINUTES_IN_MS,
+  ),
 
   max: envPositiveInt("CONTACT_RATE_LIMIT_MAX", 5),
 

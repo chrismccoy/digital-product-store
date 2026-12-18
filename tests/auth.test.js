@@ -87,7 +87,11 @@ test("bug 15: changing credentials ends other admin sessions", async () => {
   requireAuth(checkA, resA, () => {
     nextCalled = true;
   });
-  assert.strictEqual(nextCalled, false, "stale session still passed requireAuth");
+  assert.strictEqual(
+    nextCalled,
+    false,
+    "stale session still passed requireAuth",
+  );
   assert.strictEqual(resA.redirectedTo, "/admin/login");
 
   let nextB = false;
@@ -96,5 +100,9 @@ test("bug 15: changing credentials ends other admin sessions", async () => {
   requireAuth(checkB, fakeRes(), () => {
     nextB = true;
   });
-  assert.strictEqual(nextB, true, "the session that changed credentials was logged out");
+  assert.strictEqual(
+    nextB,
+    true,
+    "the session that changed credentials was logged out",
+  );
 });

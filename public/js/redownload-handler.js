@@ -1,7 +1,15 @@
 const esc = (s) =>
-  String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[c]));
+  String(s == null ? "" : s).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[c],
+  );
 
 function noticeHtml(label, message, tone) {
   const colors =
@@ -121,7 +129,10 @@ document.addEventListener("DOMContentLoaded", () => {
       introSection.style.display = "none";
       form.style.display = "none";
 
-      const actionSection = actionSectionHtml(data.hasFile, data.serviceMessage);
+      const actionSection = actionSectionHtml(
+        data.hasFile,
+        data.serviceMessage,
+      );
       resultContainer.innerHTML = successHtml(data.transaction, actionSection);
     } catch (error) {
       resultContainer.innerHTML = "";

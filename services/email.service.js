@@ -91,7 +91,9 @@ function escapeHtml(value) {
 async function sendContactMessage(contact) {
   const to = config.email.fromEmail;
   if (!to) {
-    console.error("Contact message not sent: no store email address configured.");
+    console.error(
+      "Contact message not sent: no store email address configured.",
+    );
     return false;
   }
 

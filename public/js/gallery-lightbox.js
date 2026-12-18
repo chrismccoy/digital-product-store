@@ -11,7 +11,9 @@
     var thumbImg = el.querySelector("img");
     return {
       src: el.getAttribute("data-src") || el.getAttribute("href"),
-      preview: thumbImg ? thumbImg.getAttribute("src") : el.getAttribute("data-src"),
+      preview: thumbImg
+        ? thumbImg.getAttribute("src")
+        : el.getAttribute("data-src"),
     };
   });
 
@@ -152,7 +154,10 @@
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
     if (!el.hasAttribute("role")) el.setAttribute("role", "button");
     if (!el.hasAttribute("aria-label")) {
-      el.setAttribute("aria-label", "Open screenshot " + (i + 1) + " of " + thumbEls.length);
+      el.setAttribute(
+        "aria-label",
+        "Open screenshot " + (i + 1) + " of " + thumbEls.length,
+      );
     }
     el.addEventListener("click", function () {
       open(i);

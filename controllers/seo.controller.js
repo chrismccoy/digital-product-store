@@ -8,7 +8,14 @@ const tagService = require("../services/tag.service");
 function xmlEscape(value) {
   return String(value).replace(
     /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c],
+    (c) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;",
+      })[c],
   );
 }
 
@@ -27,9 +34,12 @@ function sitemap(req, res) {
 
   add("/");
   if (mode.isShopMode()) {
-    for (const p of productService.getShopProducts()) add(`/product/${encodeURIComponent(p.id)}`);
-    for (const c of categoryService.getNonEmptyCategories()) add(`/category/${encodeURIComponent(c.id)}`);
-    for (const t of tagService.getAllTags()) add(`/tag/${encodeURIComponent(t.id)}`);
+    for (const p of productService.getShopProducts())
+      add(`/product/${encodeURIComponent(p.id)}`);
+    for (const c of categoryService.getNonEmptyCategories())
+      add(`/category/${encodeURIComponent(c.id)}`);
+    for (const t of tagService.getAllTags())
+      add(`/tag/${encodeURIComponent(t.id)}`);
   } else {
     add("/purchase");
   }

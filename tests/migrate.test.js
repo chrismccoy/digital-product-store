@@ -24,23 +24,41 @@ test("bug 31: a migration that fails partway leaves the schema unchanged", () =>
   const columnsBefore = old.prepare("PRAGMA table_info(products)").all().length;
 
   const { migrate } = require("../db/database");
-  assert.strictEqual(typeof migrate, "function", "db/database.js exports no migrate()");
+  assert.strictEqual(
+    typeof migrate,
+    "function",
+    "db/database.js exports no migrate()",
+  );
 
   const realExec = old.exec.bind(old);
   let alters = 0;
   old.exec = (sql) => {
-    if (/ALTER TABLE/i.test(sql) && ++alters === 3) throw new Error("simulated crash");
+    if (/ALTER TABLE/i.test(sql) && ++alters === 3)
+      throw new Error("simulated crash");
     return realExec(sql);
   };
   assert.throws(() => migrate(old), /simulated crash/);
   old.exec = realExec;
 
   const columnsAfter = old.prepare("PRAGMA table_info(products)").all().length;
-  assert.strictEqual(columnsAfter, columnsBefore, "a partial migration was committed");
+  assert.strictEqual(
+    columnsAfter,
+    columnsBefore,
+    "a partial migration was committed",
+  );
 
   migrate(old);
-  const names = old.prepare("PRAGMA table_info(products)").all().map((c) => c.name);
-  for (const col of ["sticky", "sort_order", "service_message", "category_id", "noindex"]) {
+  const names = old
+    .prepare("PRAGMA table_info(products)")
+    .all()
+    .map((c) => c.name);
+  for (const col of [
+    "sticky",
+    "sort_order",
+    "service_message",
+    "category_id",
+    "noindex",
+  ]) {
     assert.ok(names.includes(col), `${col} missing after migration`);
   }
   old.close();

@@ -9,7 +9,9 @@
 
   var tags = (hidden.value || "")
     .split(",")
-    .map(function (t) { return t.trim(); })
+    .map(function (t) {
+      return t.trim();
+    })
     .filter(Boolean);
 
   function sync() {

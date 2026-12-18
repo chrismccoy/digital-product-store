@@ -39,7 +39,11 @@ function capture(value, payer) {
   return {
     status: "COMPLETED",
     purchase_units: [
-      { payments: { captures: [{ id: `CAP${rand().toUpperCase()}`, amount: { value } }] } },
+      {
+        payments: {
+          captures: [{ id: `CAP${rand().toUpperCase()}`, amount: { value } }],
+        },
+      },
     ],
     payer: payer || {
       email_address: "buyer@example.com",
@@ -71,13 +75,23 @@ test("bug 21: pricesMatch rejects junk and extra decimals", () => {
 
 test("bug 19: a wrong order amount is refused before the payment is captured", async () => {
   const product = makeProduct("49.00");
-  const calls = stubPaypal({ orderValue: "1.00", captureData: capture("1.00") });
+  const calls = stubPaypal({
+    orderValue: "1.00",
+    captureData: capture("1.00"),
+  });
   const res = fakeRes();
   await shopPurchase.captureOrder(
-    fakeReq({ method: "POST", body: { orderID: "ORDER123", productID: product.id } }),
+    fakeReq({
+      method: "POST",
+      body: { orderID: "ORDER123", productID: product.id },
+    }),
     res,
   );
-  assert.strictEqual(calls.capture, 0, "the payment was captured before the price check");
+  assert.strictEqual(
+    calls.capture,
+    0,
+    "the payment was captured before the price check",
+  );
   assert.strictEqual(res.statusCode, 400);
 });
 
@@ -87,12 +101,18 @@ test("bug 19: a missing payer name does not lose a captured sale", async () => {
   stubPaypal({ orderValue: "49.00", captureData: data });
   const res = fakeRes();
   await shopPurchase.captureOrder(
-    fakeReq({ method: "POST", body: { orderID: "ORDER123", productID: product.id } }),
+    fakeReq({
+      method: "POST",
+      body: { orderID: "ORDER123", productID: product.id },
+    }),
     res,
   );
   assert.strictEqual(res.body.success, true, JSON.stringify(res.body));
   const id = data.purchase_units[0].payments.captures[0].id;
-  assert.ok(transactionService.findTransactionById(id), "sale was not recorded");
+  assert.ok(
+    transactionService.findTransactionById(id),
+    "sale was not recorded",
+  );
 });
 
 test("bug 19: a sale that cannot be recorded tells the buyer the capture ID", async () => {
@@ -107,15 +127,24 @@ test("bug 19: a sale that cannot be recorded tells the buyer the capture ID", as
   const res = fakeRes();
   try {
     await shopPurchase.captureOrder(
-      fakeReq({ method: "POST", body: { orderID: "ORDER123", productID: product.id } }),
+      fakeReq({
+        method: "POST",
+        body: { orderID: "ORDER123", productID: product.id },
+      }),
       res,
     );
   } finally {
     transactionService.appendTransaction = original;
   }
   assert.strictEqual(res.statusCode, 500);
-  assert.ok(res.body.message.includes(id), "the buyer is not given the capture ID");
-  assert.ok(!res.body.message.includes("database is locked"), "internal error text leaked");
+  assert.ok(
+    res.body.message.includes(id),
+    "the buyer is not given the capture ID",
+  );
+  assert.ok(
+    !res.body.message.includes("database is locked"),
+    "internal error text leaked",
+  );
 });
 
 test("bug 13: PayPal error text is not sent to the browser", async () => {
@@ -126,7 +155,10 @@ test("bug 13: PayPal error text is not sent to the browser", async () => {
   });
   const res = fakeRes();
   await shopPurchase.captureOrder(
-    fakeReq({ method: "POST", body: { orderID: "ORDER123", productID: product.id } }),
+    fakeReq({
+      method: "POST",
+      body: { orderID: "ORDER123", productID: product.id },
+    }),
     res,
   );
   assert.ok(res.statusCode >= 500, `status ${res.statusCode}`);
@@ -138,12 +170,17 @@ test("bug 8: an orderID with path characters is rejected before any PayPal call"
   const originalFetch = global.fetch;
   global.fetch = async (url) => {
     fetchCalls.push(String(url));
-    return { ok: true, json: async () => ({ access_token: "t", expires_in: 3600 }) };
+    return {
+      ok: true,
+      json: async () => ({ access_token: "t", expires_in: 3600 }),
+    };
   };
   try {
     delete require.cache[require.resolve("../services/paypal.service")];
     const realPaypal = require("../services/paypal.service");
-    await assert.rejects(() => realPaypal.captureOrder("../../v1/reporting/transactions"));
+    await assert.rejects(() =>
+      realPaypal.captureOrder("../../v1/reporting/transactions"),
+    );
     assert.ok(
       !fetchCalls.some((u) => u.includes("..")),
       `a crafted path reached PayPal: ${fetchCalls.join(", ")}`,
@@ -154,10 +191,16 @@ test("bug 8: an orderID with path characters is rejected before any PayPal call"
   }
 
   const product = makeProduct("49.00");
-  const calls = stubPaypal({ orderValue: "49.00", captureData: capture("49.00") });
+  const calls = stubPaypal({
+    orderValue: "49.00",
+    captureData: capture("49.00"),
+  });
   const res = fakeRes();
   await shopPurchase.captureOrder(
-    fakeReq({ method: "POST", body: { orderID: "../x", productID: product.id } }),
+    fakeReq({
+      method: "POST",
+      body: { orderID: "../x", productID: product.id },
+    }),
     res,
   );
   assert.strictEqual(res.statusCode, 400);
@@ -166,14 +209,24 @@ test("bug 8: an orderID with path characters is rejected before any PayPal call"
 
 test("bug 20: single mode without a product refuses before capturing", async () => {
   settings.setMany({ app_mode: "single", single_product_id: "does-not-exist" });
-  const calls = stubPaypal({ orderValue: "49.00", captureData: capture("49.00") });
+  const calls = stubPaypal({
+    orderValue: "49.00",
+    captureData: capture("49.00"),
+  });
   const res = fakeRes();
   await singlePurchase.captureOrder(
     fakeReq({ method: "POST", body: { orderID: "ORDER123" } }),
     res,
   );
-  assert.strictEqual(calls.capture, 0, "payment captured with no product to sell");
-  assert.ok(res.statusCode >= 400 && res.statusCode < 500, `status ${res.statusCode}`);
+  assert.strictEqual(
+    calls.capture,
+    0,
+    "payment captured with no product to sell",
+  );
+  assert.ok(
+    res.statusCode >= 400 && res.statusCode < 500,
+    `status ${res.statusCode}`,
+  );
   settings.setMany({ app_mode: "shop", single_product_id: "" });
 });
 

@@ -29,7 +29,9 @@ const stmtGetShopByCategory = db.prepare(
 );
 
 const SEARCH = "(p.name LIKE @like ESCAPE '\\' OR p.id LIKE @like ESCAPE '\\')";
-const stmtSearchAll = db.prepare(`${SELECT_BASE} WHERE ${SEARCH} ${ADMIN_ORDER}`);
+const stmtSearchAll = db.prepare(
+  `${SELECT_BASE} WHERE ${SEARCH} ${ADMIN_ORDER}`,
+);
 const stmtSearchByCategory = db.prepare(
   `${SELECT_BASE} WHERE p.category_id = @category AND ${SEARCH} ${ADMIN_ORDER}`,
 );
@@ -44,11 +46,15 @@ function makeLike(term) {
 const LIMIT = "LIMIT ? OFFSET ?";
 const LIMIT_NAMED = "LIMIT @limit OFFSET @offset";
 
-const stmtGetShopPage = db.prepare(`${SELECT_BASE} ${WHERE_LISTED} ${SHOP_ORDER} ${LIMIT}`);
+const stmtGetShopPage = db.prepare(
+  `${SELECT_BASE} ${WHERE_LISTED} ${SHOP_ORDER} ${LIMIT}`,
+);
 const stmtGetShopByCategoryPage = db.prepare(
   `${SELECT_BASE} ${WHERE_CATEGORY_LISTED} ${SHOP_ORDER} ${LIMIT}`,
 );
-const stmtCountShop = db.prepare("SELECT COUNT(*) AS n FROM products p WHERE p.noindex = 0");
+const stmtCountShop = db.prepare(
+  "SELECT COUNT(*) AS n FROM products p WHERE p.noindex = 0",
+);
 const stmtCountShopByCategory = db.prepare(
   "SELECT COUNT(*) AS n FROM products p WHERE p.category_id = ? AND p.noindex = 0",
 );
@@ -76,7 +82,9 @@ const stmtCountAllByCategory = db.prepare(
 const stmtCountAllUncategorized = db.prepare(
   "SELECT COUNT(*) AS n FROM products WHERE category_id IS NULL",
 );
-const stmtCountSearchAll = db.prepare(`SELECT COUNT(*) AS n FROM products p WHERE ${SEARCH}`);
+const stmtCountSearchAll = db.prepare(
+  `SELECT COUNT(*) AS n FROM products p WHERE ${SEARCH}`,
+);
 const stmtCountSearchByCategory = db.prepare(
   `SELECT COUNT(*) AS n FROM products p WHERE p.category_id = @category AND ${SEARCH}`,
 );
@@ -86,7 +94,9 @@ const stmtCountSearchUncategorized = db.prepare(
 
 const stmtGetById = db.prepare("SELECT * FROM products WHERE id = ?");
 
-const stmtMinSortOrder = db.prepare("SELECT MIN(sort_order) AS min FROM products");
+const stmtMinSortOrder = db.prepare(
+  "SELECT MIN(sort_order) AS min FROM products",
+);
 
 const stmtInsert = db.prepare(`
   INSERT INTO products (id, name, price, text, filename, image, description, sticky, sort_order, created_at, category_id, service_message, site_url, live_demo, noindex)
@@ -108,15 +118,21 @@ const stmtSetSortOrder = db.prepare(
 
 const stmtDelete = db.prepare("DELETE FROM products WHERE id = ?");
 
-const stmtCountByFilename = db.prepare("SELECT COUNT(*) AS n FROM products WHERE filename = ?");
-const stmtCountByImage = db.prepare("SELECT COUNT(*) AS n FROM products WHERE image = ?");
+const stmtCountByFilename = db.prepare(
+  "SELECT COUNT(*) AS n FROM products WHERE filename = ?",
+);
+const stmtCountByImage = db.prepare(
+  "SELECT COUNT(*) AS n FROM products WHERE image = ?",
+);
 
 function getAllProducts(categoryId, q) {
   const term = (q || "").trim();
   if (term) {
     const like = makeLike(term);
-    if (categoryId === "uncategorized") return stmtSearchUncategorized.all({ like });
-    if (categoryId) return stmtSearchByCategory.all({ category: categoryId, like });
+    if (categoryId === "uncategorized")
+      return stmtSearchUncategorized.all({ like });
+    if (categoryId)
+      return stmtSearchByCategory.all({ category: categoryId, like });
     return stmtSearchAll.all({ like });
   }
   if (categoryId === "uncategorized") return stmtGetAllUncategorized.all();
@@ -132,12 +148,19 @@ function getAllProductsPage(categoryId, q, limit, offset) {
       return stmtSearchUncategorizedPage.all({ like, limit, offset });
     }
     if (categoryId) {
-      return stmtSearchByCategoryPage.all({ category: categoryId, like, limit, offset });
+      return stmtSearchByCategoryPage.all({
+        category: categoryId,
+        like,
+        limit,
+        offset,
+      });
     }
     return stmtSearchAllPage.all({ like, limit, offset });
   }
-  if (categoryId === "uncategorized") return stmtGetAllUncategorizedPage.all(limit, offset);
-  if (categoryId) return stmtGetAllByCategoryPage.all(categoryId, limit, offset);
+  if (categoryId === "uncategorized")
+    return stmtGetAllUncategorizedPage.all(limit, offset);
+  if (categoryId)
+    return stmtGetAllByCategoryPage.all(categoryId, limit, offset);
   return stmtGetAllPage.all(limit, offset);
 }
 
@@ -145,8 +168,10 @@ function countAllProducts(categoryId, q) {
   const term = (q || "").trim();
   if (term) {
     const like = makeLike(term);
-    if (categoryId === "uncategorized") return stmtCountSearchUncategorized.get({ like }).n;
-    if (categoryId) return stmtCountSearchByCategory.get({ category: categoryId, like }).n;
+    if (categoryId === "uncategorized")
+      return stmtCountSearchUncategorized.get({ like }).n;
+    if (categoryId)
+      return stmtCountSearchByCategory.get({ category: categoryId, like }).n;
     return stmtCountSearchAll.get({ like }).n;
   }
   if (categoryId === "uncategorized") return stmtCountAllUncategorized.get().n;
@@ -155,9 +180,7 @@ function countAllProducts(categoryId, q) {
 }
 
 function getShopProducts(categoryId) {
-  return categoryId
-    ? stmtGetShopByCategory.all(categoryId)
-    : stmtGetShop.all();
+  return categoryId ? stmtGetShopByCategory.all(categoryId) : stmtGetShop.all();
 }
 
 function getShopProductsPage(categoryId, limit, offset) {
@@ -239,7 +262,8 @@ const reorderProducts = db.transaction((orderedIds) => {
     throw new Error("Duplicate product ID in reorder request.");
   }
   for (const id of orderedIds) {
-    if (!position.has(id)) throw new Error(`Unknown product ID in reorder request: ${id}`);
+    if (!position.has(id))
+      throw new Error(`Unknown product ID in reorder request: ${id}`);
   }
   const slots = orderedIds.map((id) => position.get(id)).sort((a, b) => a - b);
   slots.forEach((slot, i) => {
